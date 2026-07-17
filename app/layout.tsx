@@ -24,26 +24,26 @@ const grotesk = Space_Grotesk({
 })
 
 export const metadata: Metadata = {
-  title: 'Redmind — strony internetowe, które sprzedają | od 1490 zł',
+  title: 'redmind — Tworzymy światy, nie strony',
   description:
-    'Projektuję i koduję strony internetowe dla polskich firm — własny kod Next.js, bez szablonów. Darmowy projekt w 48 h, realizacja w 7–14 dni. Do tego wideo i foto AI oraz automatyzacje n8n + Claude.',
+    'Strony internetowe dla polskich firm: 900 zł na własność + 150 zł/mies opieki. Darmowy mockup w 48–72 h. Do tego kinowe wideo i foto AI oraz automatyzacje n8n + Claude.',
   authors: [{ name: 'Adam Bytniewski', url: 'https://redmind.pl' }],
   metadataBase: new URL('https://redmind.pl'),
   keywords: [
     'strony internetowe',
     'strona internetowa dla firmy',
-    'Next.js',
+    'strona 900 zł',
     'wideo AI',
     'automatyzacje n8n',
-    'Redmind',
+    'redmind',
   ],
   openGraph: {
-    title: 'Redmind — strony internetowe, które sprzedają',
+    title: 'redmind — Tworzymy światy, nie strony',
     description:
-      'Własny kod, zero szablonów. Darmowy projekt Twojej strony w 48 h — najpierw zobaczysz, potem decydujesz.',
+      'Strona 900 zł na własność + opieka 150 zł/mc. Najpierw darmowy mockup — potem decydujesz.',
     type: 'website',
     locale: 'pl_PL',
-    images: ['/portfolio/muse.jpg'],
+    images: ['/brand/hero-shards.webp'],
   },
 }
 

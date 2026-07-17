@@ -42,6 +42,20 @@ export default function RevealManager() {
       if (!el.classList.contains('in')) io.observe(el)
     })
 
+    // Wideo: wymuś play() gdy wchodzi w viewport (iOS/energy-saver potrafi
+    // nie wystartować autoplay poza ekranem)
+    const vio = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement
+          if (e.isIntersecting) v.play().catch(() => {})
+          else v.pause()
+        }
+      },
+      { rootMargin: '80px 0px' }
+    )
+    document.querySelectorAll<HTMLVideoElement>('video[autoplay]').forEach((v) => vio.observe(v))
+
     // Safety net: elementy widoczne w PIERWSZYM viewport, którym IO nie
     // zdążył dodać .in (race z hydracją/fontami) → pokaż po 1.8 s.
     // Elementów pod foldem nie ruszamy — reveal przy scrollu zostaje.
@@ -55,6 +69,7 @@ export default function RevealManager() {
 
     return () => {
       io.disconnect()
+      vio.disconnect()
       window.clearTimeout(t)
     }
   }, [pathname])
