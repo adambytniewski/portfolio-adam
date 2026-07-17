@@ -2,276 +2,196 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   REDMIND 2026 — clean conversion design
+   czerń + złoto + Fraunces · zero ciężkich zależności
+   ============================================================ */
+
 :root {
-  --color-bg: #0a0908;
-  --color-fg: #f5f1ea;
-  --color-accent: #d4a574;
-  --color-accent-dark: #a8632d;
+  --ink: #0a0908;
+  --ink-2: #121009;
+  --panel: #14110c;
+  --line: rgba(245, 241, 234, 0.09);
+  --fg: #f5f1ea;
+  --mut: #a89f93;
+  --mut-2: #6f675c;
+  --gold: #d4a574;
+  --gold-hi: #e7c98b;
+  --gold-deep: #a8632d;
 }
 
 html {
-  background: var(--color-bg);
-  color-scheme: dark;
-  /* Mobile: zapobiega horizontal scroll od GSAP animacji (x: ±N, parallax).
-     UŻYWAMY `clip` zamiast `hidden` — `hidden` tworzy scroll-container co
-     łamie `position: sticky` w głębi drzewa. `clip` daje to samo wizualnie
-     ale bez przekształcania w containing block. */
-  overflow-x: clip;
-  /* iOS Safari nie skaluje fontów przy rotacji */
+  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
-
-/* ────────────────────────────────────────────────────────────────────
- * "VIDEO FOREGROUND" podczas scrollu/snap
- *
- * Gdy user scrolluje, ScrollSnapController dodaje .is-snapping na <html>.
- * Efekt: tło-sekwencja (canvas) wskakuje na pierwszy plan (overlay się
- * rozjaśnia), a content sekcji przyciemnia się. Gdy scroll się zatrzyma,
- * .is-snapping znika → sekcja wraca do pełnej widoczności, overlay przyciemnia.
- *
- * To realizuje request: "jak się dzieje snap to niech wideo wskakuje na
- * pierwszy plan, dzieje się podczas tego, i dopiero potem pojawia się sekcja".
- * ──────────────────────────────────────────────────────────────────── */
-main > section {
-  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-html.is-snapping .redmind-overlay {
-  background-color: rgba(10, 9, 8, 0.18) !important;
-}
-
-html.is-snapping main > section {
-  opacity: 0.12;
-  transition: opacity 0.2s ease;
-}
-
-/* Nav i Footer zostają widoczne — to nie scroll-content */
-html.is-snapping nav,
-html.is-snapping header,
-html.is-snapping footer {
-  opacity: 1 !important;
+  color-scheme: dark;
+  /* clip a nie hidden — nie łamie position:sticky */
+  overflow-x: clip;
 }
 
 body {
-  /* TRANSPARENT — FullPageVideoBg (fixed inset-0 z-0) musi być widoczne za content.
-     html bg: #0a0908 jest fallbackiem zanim video się załaduje. */
-  background: transparent;
-  color: var(--color-fg);
-  overscroll-behavior: none;
-  /* Drugie zabezpieczenie — niektóre overflow-x sięgają tylko body */
+  background: var(--ink);
+  color: var(--fg);
   overflow-x: clip;
-  /* Wygładza tap na mobile — bez niebieskiego flash */
-  -webkit-tap-highlight-color: transparent;
 }
 
-/* Wszystkie interaktywne elementy mają większe touch targets na mobile */
-@media (pointer: coarse) {
-  button,
-  a,
-  [role='button'] {
-    -webkit-tap-highlight-color: rgba(212, 165, 116, 0.15);
-  }
-}
-
-/* Hide native cursor on desktop — replaced by MagneticCursor */
-@media (hover: hover) and (pointer: fine) {
-  html,
-  html * {
-    cursor: none !important;
-  }
-}
-
-/* Lenis smooth-scroll required styles */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-smooth {
-  scroll-behavior: auto !important;
-}
-
-.lenis.lenis-smooth [data-lenis-prevent] {
-  overscroll-behavior: contain;
-}
-
-.lenis.lenis-stopped {
-  overflow: hidden;
-}
-
-/* Marquee for SkillsStrip */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* Reduced motion fallback */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  html,
-  html * {
-    cursor: auto !important;
-  }
-}
-
-/* ────────────────────────────────────────────────────────────────────
- * MOBILE SAFETY NET — gwarancja widoczności content
- *
- * STRATEGIA: tylko `opacity: 1 !important` jest twardo wymuszone, żeby
- * elementy NIE BYŁY niewidoczne jeśli GSAP zawiedzie. Transform/x/y mogą
- * być animowane przez GSAP — element zawsze widoczny opacity:1, animacja
- * przesuwa go na pozycję. Jeśli scroll-trigger się nie odpali, element jest
- * lekko offsetowany ale wciąż widoczny (acceptable degradation).
- *
- * Wyjątki:
- * - .hero-line/.hero-meta — overflow-hidden parent klipuje transform =
- *   musimy wymusić transform: none, inaczej element schowany pod overflow.
- * - .featured-headline — inline style clipPath inset(0 100% 0 0) ukrywa
- *   napis "Second Brain", wymuszamy clip-path: none.
- * - .manifesto-word — initial filter: blur(4px) z GSAP from() rozmywa,
- *   wymuszamy filter: none.
- *
- * CSS !important przebija inline style (CSS3 spec). Deterministyczne.
- * ──────────────────────────────────────────────────────────────────── */
-@media (max-width: 767px) {
-  /* OPACITY SAFETY — wszystkie animated elements zawsze widoczne */
-  .hero-line,
-  .hero-meta,
-  .hero-v2-line,
-  .hero-v2-meta,
-  .hero-v2-cta,
-  .hook-eyebrow,
-  .hook-stat,
-  .hook-stat-num,
-  .hook-headline span,
-  .hook-body,
-  .mockup-head,
-  .mockup-headline span,
-  .mockup-promise,
-  .mockup-cta,
-  .mockup-badge,
-  .sub-head,
-  .sub-card,
-  .why-head,
-  .why-card,
-  .process-head,
-  .process-step,
-  .pricing-head,
-  .pricing-card,
-  .faq-head,
-  .faq-item,
-  .showpiece-headline,
-  .showpiece-meta,
-  .brief-headline > span,
-  .brief-meta,
-  .final-cta-line span,
-  .final-cta-meta,
-  .interstitial-line,
-  .interstitial-glow {
-    opacity: 1 !important;
-  }
-
-  /* SPECJALNE: Hero — overflow-hidden parent klipuje transform */
-  .hero-line,
-  .hero-meta {
-    transform: none !important;
-  }
-
-  /* SPECJALNE: Featured headline — inline clip-path ukrywa napis */
-  .featured-headline {
-    clip-path: none !important;
-    -webkit-clip-path: none !important;
-  }
-
-  /* SPECJALNE: Manifesto words — initial blur ukrywa tekst */
-  .manifesto-word {
-    filter: none !important;
-  }
-
-  /* FIX UCINANIA DESCENDERÓW: polskie znaki ę, j, y, ą w italic Fraunces
-     mają descender ~0.25em poniżej baseline. Z leading-[0.95] (line-height
-     < font-size) + małe pb (0.12em) line-box klipuje 8-13px descendera
-     w hero/now/contact h1+h2 spans. Na mobile pozwalamy descenderom
-     wystawać NATURALNIE — animacje wejścia są wyłączone (gsap.set zamiast
-     gsap.from yPercent:110), więc overflow-hidden nie jest już potrzebny. */
-  h1 > span.overflow-hidden,
-  h2 > span.overflow-hidden,
-  h3 > span.overflow-hidden {
-    overflow: visible !important;
-  }
-
-  /* WORD WRAP: długie polskie słowa ("potrzebujących", "Optymalizacja",
-     "Automatyzacja") na Safari mogą być renderowane szerzej niż Chromium
-     przez różny font metrics — ucięcie. Wymuszamy łamanie żeby zawsze
-     zmieściło się w container. */
-  h1, h2, h3, h4, h5, h6, p {
-    overflow-wrap: anywhere;
-    word-break: break-word;
-    -webkit-hyphens: auto;
-    hyphens: auto;
-  }
-
-  /* TINY TEXT FIX: text-[10px] jest poniżej accessibility minimum (11-12px).
-     Bumpujemy mobile na 11px żeby wciąż czytelne ale zachowuje styl. */
-  .text-\[10px\] {
-    font-size: 11px !important;
-  }
-}
-
-/* Marquee na mobile = krótszy duration żeby skille wyraźnie się ruszały
-   (oryginalny 50-70s na małym ekranie wygląda statycznie). */
-@media (max-width: 767px) {
-  .marquee-track-fast {
-    animation-duration: 25s !important;
-  }
-  .marquee-track-slow {
-    animation-duration: 35s !important;
-  }
-}
-
-/* Marquee MUSI działać niezależnie od prefers-reduced-motion — to core
-   feature design (idle "tools rolodex"). Bez tego strona wygląda statycznie. */
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track-fast,
-  .marquee-track-slow {
-    animation-duration: 50s !important;
-  }
-}
-
-/* Custom selection */
 ::selection {
-  background: var(--color-accent);
-  color: var(--color-bg);
+  background: var(--gold);
+  color: var(--ink);
 }
 
-/* Smooth focus ring */
-:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 4px;
+/* Subtelny film-grain na całości — tani, kinowy */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Disable native scrollbar styling on body but keep accessible */
-body::-webkit-scrollbar {
-  width: 8px;
+/* ------------------------------------------------------------
+   REVEAL SYSTEM — progressive enhancement.
+   Bez JS: wszystko widoczne (zero ryzyka pustych sekcji).
+   Z JS: html dostaje .rv-on, elementy [data-rv] wchodzą fade-up
+   po dodaniu .in przez IntersectionObserver.
+   ------------------------------------------------------------ */
+html.rv-on [data-rv] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--rv-d, 0s);
+  will-change: opacity, transform;
 }
-body::-webkit-scrollbar-track {
-  background: transparent;
+html.rv-on [data-rv].in {
+  opacity: 1;
+  transform: none;
 }
-body::-webkit-scrollbar-thumb {
-  background: rgba(212, 165, 116, 0.25);
-  border-radius: 4px;
+
+@media (prefers-reduced-motion: reduce) {
+  html.rv-on [data-rv] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
-body::-webkit-scrollbar-thumb:hover {
-  background: rgba(212, 165, 116, 0.5);
+
+/* ------------------------------------------------------------
+   Typo helpers
+   ------------------------------------------------------------ */
+.display {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  /* Fraunces descendery (y g j ą) — nie ciąć ogonków */
+  padding-bottom: 0.14em;
 }
+.display .em {
+  font-style: italic;
+  color: var(--gold-hi);
+  font-weight: 480;
+}
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+/* ------------------------------------------------------------
+   Komponenty powtarzalne
+   ------------------------------------------------------------ */
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, var(--gold-hi), var(--gold));
+  color: #171106;
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  padding: 15px 28px;
+  border-radius: 999px;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s;
+  box-shadow: 0 0 0 rgba(212, 165, 116, 0);
+}
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 40px -10px rgba(212, 165, 116, 0.45);
+}
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--fg);
+  font-family: var(--font-grotesk), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  padding: 15px 28px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  transition: border-color 0.3s, background 0.3s;
+}
+.btn-ghost:hover {
+  border-color: rgba(212, 165, 116, 0.5);
+  background: rgba(212, 165, 116, 0.06);
+}
+
+.card {
+  background: linear-gradient(180deg, rgba(245, 241, 234, 0.035), rgba(245, 241, 234, 0.012));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.gold-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 165, 116, 0.5), transparent);
+}
+
+/* Marquee (pasek technologii) */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 36s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+}
+
+/* Delikatny puls dostępności */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulse-dot {
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+
+/* Browser-card okienko */
+.browser-chrome {
+  background: #191510;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Scrollbar w brandzie */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb {
+  background: #2a251d;
+  border-radius: 99px;
+  border: 2px solid var(--ink);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--gold-deep); }

@@ -2,51 +2,55 @@ import type { Metadata, Viewport } from 'next'
 import { Fraunces, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
-import SmoothScroll from '../components/SmoothScroll'
-import MagneticCursor from '../components/UI/MagneticCursor'
-import Preloader from '../components/UI/Preloader'
-import FrameSequenceBg from '../components/FrameSequenceBg'
-import ScrollSnapController from '../components/ScrollSnapController'
+import Nav from '../components/site/Nav'
+import Footer from '../components/site/Footer'
+import RevealManager from '../components/site/RevealManager'
 import './globals.css'
 
 const fraunces = Fraunces({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   variable: '--font-display',
   axes: ['SOFT', 'WONK', 'opsz'],
 })
 
 const mono = JetBrains_Mono({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   variable: '--font-mono',
 })
 
 const grotesk = Space_Grotesk({
-  subsets: ['latin'],
+  subsets: ['latin', 'latin-ext'],
   variable: '--font-grotesk',
 })
 
 export const metadata: Metadata = {
-  title: 'Adam Bytniewski — Buduję rzeczy z AI',
+  title: 'Redmind — strony internetowe, które sprzedają | od 1490 zł',
   description:
-    'Portfolio Adama Bytniewskiego — cinematic web, automatyzacje n8n, second brain, AI video, foto i muzyka. Aktualizowane na bieżąco z każdą nową realizacją.',
-  authors: [{ name: 'Adam Bytniewski' }],
+    'Projektuję i koduję strony internetowe dla polskich firm — własny kod Next.js, bez szablonów. Darmowy projekt w 48 h, realizacja w 7–14 dni. Do tego wideo i foto AI oraz automatyzacje n8n + Claude.',
+  authors: [{ name: 'Adam Bytniewski', url: 'https://redmind.pl' }],
   metadataBase: new URL('https://redmind.pl'),
+  keywords: [
+    'strony internetowe',
+    'strona internetowa dla firmy',
+    'Next.js',
+    'wideo AI',
+    'automatyzacje n8n',
+    'Redmind',
+  ],
   openGraph: {
-    title: 'Adam Bytniewski — Buduję rzeczy z AI',
+    title: 'Redmind — strony internetowe, które sprzedają',
     description:
-      'Cinematic web · Automatyzacje · Second Brain · AI media.',
+      'Własny kod, zero szablonów. Darmowy projekt Twojej strony w 48 h — najpierw zobaczysz, potem decydujesz.',
     type: 'website',
     locale: 'pl_PL',
+    images: ['/portfolio/muse.jpg'],
   },
 }
 
-// Mobile-friendly viewport: pełna szerokość urządzenia, brak user-scaling
-// (mamy pinch-zoom przez Lenis-friendly setup), kolor address bara dopasowany
-// do tła, theme-color spinięty z dark scheme.
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 5, // zostawiamy zoom dla accessibility
+  maximumScale: 5,
   themeColor: '#0a0908',
   colorScheme: 'dark',
 }
@@ -61,14 +65,11 @@ export default function RootLayout({
       lang="pl"
       className={`${fraunces.variable} ${mono.variable} ${grotesk.variable}`}
     >
-      <body className="font-mono antialiased">
-        {/* GLOBAL FRAME-SEQUENCE BACKGROUND — canvas image sequence (Apple-style) */}
-        <FrameSequenceBg />
-        {/* SCROLL SNAP + FRAME SCRUB + video-foreground behavior */}
-        <ScrollSnapController />
-        <Preloader />
-        <MagneticCursor />
-        <SmoothScroll>{children}</SmoothScroll>
+      <body className="font-grotesk antialiased">
+        <RevealManager />
+        <Nav />
+        <main>{children}</main>
+        <Footer />
         <Analytics />
         <SpeedInsights />
       </body>
